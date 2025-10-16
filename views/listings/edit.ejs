@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") %>
+
+    <h3>EDIT THIS LISTING</h3>
+   <form 
+   method="POST" 
+   action="/listings/<%= listing._id %>?_method=PUT"
+   enctype="multipart/form-data"
+   >
+         <p>Title</p>
+        <input type="text" name="listing[title]" value="<%=listing.title %>">
+        <br/>
+        <p>Description</p>
+        <textarea name="listing[description]"><%= listing.description %></textarea>
+        <br/>
+        <div class="mb-3">
+            Original Listing Image </br>
+            <img src="<%= originalImageUrl %>">
+        </div>
+        <p> Upload New Image </p>
+        <input type="file" name="listing[image]" class="form-control" />
+        <br/>
+        <p>Price</p>
+        <input type="number" name="listing[price]" value="<%=listing.price %>">
+        <br/>
+        <p>Country</p>
+        <input type="text" name="listing[country]" value="<%=listing.country %>">
+        <br/>
+        <p>Location</p>
+        <input type="text" name="listing[location]" value="<%=listing.location %>">
+        <br/>
+        <button>EDIT</button>
+    </form>

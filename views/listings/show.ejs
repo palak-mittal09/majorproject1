@@ -1,0 +1,212 @@
+<% layout("/layouts/boilerplate") %>
+<script>
+  const mapToken = "<%= process.env.MAP_TOKEN %>";
+  const listing = <%- JSON.stringify(listing) %>;
+</script>
+<body>
+  <div class="listing-container"
+       style="max-width: 600px;  
+              margin: 0 auto; 
+              padding: 20px;">
+
+    <!-- Listing Title -->
+    <h3 style="margin-bottom: 15px;"><%= listing.title %></h3>
+
+    <!-- Listing Image -->
+    <% if (listing.image && listing.image.url) { %>
+      <img src="<%= listing.image.url %>" 
+           alt="<%= listing.title || 'Listing Image' %>" 
+           style="width: 100%;
+                  max-height: 300px; 
+                  object-fit: cover; 
+                  border-radius: 10px;
+                  margin-bottom: 20px;">
+    <% } else { %>
+      <img src="https://via.placeholder.com/600x300" 
+           alt="No image available"
+           style="width: 100%;
+                  max-height: 300px; 
+                  object-fit: cover; 
+                  border-radius: 10px;
+                  margin-bottom: 20px;">
+    <% } %>
+
+    <!-- Listing Info -->
+    <ul style="list-style: disc; 
+               padding-left: 20px;
+               margin-bottom: 20px;">
+      <p>OWNED BY<i><%= listing.owner.username %></i></p>
+      <p><li><%= listing.title || "Untitled" %></li>
+      <p><li><%= listing.description || "No description provided" %></li></p>
+      <p><li>&#8377;<%= listing.price || "N/A" %></li></p>
+      <p><li><%= listing.location || "Unknown Location" %></li></p>
+      <p><li><%= listing.country || "Unknown Country" %></li></p>
+    </ul>
+    
+
+    <!-- Action Buttons -->
+
+  <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+    <a href="/listings/<%= listing._id %>/edit" style="text-decoration: none;">
+      <button style="background-color: #fe424d;
+                     color: white; 
+                     padding: 10px 20px; 
+                     border: none; 
+                     border-radius: 5px; 
+                     cursor: pointer;
+                     margin-bottom: 15px;">
+        Edit this Listing
+      </button>
+    </a>
+
+    <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="margin-top: 10px;">
+      <button style="background-color: #221d1e;
+                     color: white; 
+                     padding: 10px 20px; 
+                     border: none; 
+                     border-radius: 5px; 
+                     cursor: pointer;">
+        Delete this Listing
+      </button>
+    </form>
+  <% } %>
+
+
+    <%  if(currUser)  { %>
+    <!-- Review Form -->
+    <div class="col-8 offset-3 mb-3">
+      <hr>
+      <h4>Leave a Review</h4>
+      <form action="/listings/<%= listing._id %>/reviews" method="POST">
+        
+        <!-- Rating -->
+        <!-- <div class="mb-3 mt-3">
+          <label for="rating" class="form-label">Rating</label>
+          <input type="range" min="1" max="5" id="rating" name="review[rating]" class="form-range">
+        </div> -->
+      <div class="mb-3 mt-3">
+        <fieldset class="starability-slot">
+          <label for="rating" class="form-label">Rating</label>
+          <input 
+          type="radio" 
+          id="no-rate" 
+          class="input-no-rate" 
+          name="review[rating]" 
+          value="0" 
+          checked aria-label="No rating." 
+          />
+          <input 
+          type="radio" 
+          id="first-rate1" 
+          name="review[rating]" 
+          value="1" 
+          />
+          <label 
+          for="first-rate1" 
+          title="Terrible">
+          1 star
+         </label>
+          <input 
+          type="radio" 
+          id="first-rate2" 
+          name="review[rating]" 
+          value="2" 
+          />
+          <label 
+          for="first-rate2" 
+          title="Not good">
+          2 stars
+        </label>
+          <input 
+          type="radio" 
+          id="first-rate3" 
+          name="review[rating]" 
+          value="3" 
+          />
+          <label 
+          for="first-rate3" 
+          title="Average">
+          3 stars
+        </label>
+          <input 
+          type="radio" 
+          id="first-rate4" 
+          name="review[rating]" 
+          value="4"
+           />
+          <label 
+          for="first-rate4" 
+          title="Very good">
+          4 stars
+        </label>
+          <input 
+          type="radio" 
+          id="first-rate5" 
+          name="review[rating]" 
+          value="5" 
+          />
+          <label 
+          for="first-rate5" 
+          title="Amazing">
+          5 stars
+        </label>
+       </fieldset>
+      </div>
+
+
+
+
+        <!-- Comment -->
+        <div class="mb-3 mt-3">
+          <label for="comment" class="form-label">Comments</label>
+          <textarea  
+            name="review[comment]"  
+            id="comment" 
+            cols="30" 
+            rows="5"
+            class="form-control"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Submit -->
+        <div>
+          <button class="btn btn-outline-dark">Submit</button>
+        </div>
+      </form>
+    </div>
+
+   <% } %>
+
+    <!-- All Reviews -->
+    <hr>
+
+    <% if(listing.reviews.length > 0)  { %>
+    <div class="row">
+          <p><b>ALL REVIEWS</b></p>
+      <% for (let review of listing.reviews) { %>
+        <div class="card col-12 ms-2 mb-3">
+          <div class="card-body">
+            <h5 class="card-title">@<%= review.author.username %>></h5>
+             <p class="starability-result card-text" data-rating="<%= review.rating %>">
+             </p>
+            <p class="card-text"><%= review.comment %></p>
+          </div>
+          <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+            <button class="btn btn-sm btn-dark">DELETE</button>
+          </form>
+        </div>
+      <% } %> 
+    </div>
+     <% } %>
+
+  </div>
+   <div class="col-6 offset-3 mb-3">
+      <h3>where you'll be</h3>
+      <div id="map"></div>
+    </div>
+    
+</body>
+
+<script src="/css/js/map.js"></script>
+<!-- pk.eyJ1IjoiZGVtc3R1Y2hlbnQiLCJhIjoiY2xwMDk0MTVhMTJ3ZDJrcGR5ZDFkahI4ciJ9.Gj2VU1wxx7rFVt5E4KL0Q' -->
